@@ -3,7 +3,6 @@
 <head><meta charset="utf-8"><link rel="stylesheet" href="popup.css"></head>
 <body>
   <div class="sky"></div>
-  <span class="deco d1"></span><span class="deco d2"></span><span class="deco d3"></span>
 
   <header>
     <div class="brand"><img class="brand-logo" src="logo.svg" alt="" width="20" height="20"><span>fastfwd</span></div>
@@ -14,6 +13,9 @@
   </header>
 
   <main id="mainView">
+    <div class="row hidden" id="historyBackRow">
+      <button id="historyBackBtn" class="tab">◂ history</button>
+    </div>
     <section class="glass" id="videoCard">
       <div class="label">NOW OPEN</div>
       <div id="videoTitle" class="title">Looking for a video…</div>
@@ -38,17 +40,25 @@
   <main id="settingsView" class="hidden">
     <div class="row"><button class="tab back">◂ back</button></div>
     <section class="glass">
-      <div class="label">ANTHROPIC API KEY</div>
+      <div class="label">PROVIDER</div>
+      <div class="keywrap"><select id="provider"></select></div>
+      <div class="label">API KEY</div>
       <div class="keywrap">
-        <input id="apiKey" type="password" placeholder="sk-ant-…" autocomplete="off" spellcheck="false">
+        <input id="apiKey" type="password" autocomplete="off" spellcheck="false">
         <button id="toggleKey" class="tab" type="button">show</button>
       </div>
+      <div class="label">MODEL</div>
+      <div class="keywrap"><input id="model" type="text" autocomplete="off" spellcheck="false"></div>
+      <div id="baseUrlRow">
+        <div class="label">BASE URL</div>
+        <div class="keywrap"><input id="baseUrl" type="url" autocomplete="off" spellcheck="false"></div>
+      </div>
       <button id="saveKey" class="pill small"><span id="saveText">SAVE</span></button>
-      <div class="note">Stored only in this browser's local extension storage and sent only to api.anthropic.com.</div>
+      <div class="note" id="settingsNote"></div>
     </section>
   </main>
 
   <footer>HISTORY STAYS ON THIS DEVICE</footer>
-  <script src="popup.js"></script>
+  <script type="module" src="popup.js"></script>
 </body>
 </html>

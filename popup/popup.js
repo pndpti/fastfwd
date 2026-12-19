@@ -1,3 +1,4 @@
+import { PROVIDERS, loadSettings, resolve } from '../providers.js';
 const $ = id => document.getElementById(id);
 let current = null; // { tabId, videoId }
 
@@ -112,6 +113,7 @@ async function renderHistory() {
   list.querySelectorAll('.hitem').forEach(el => el.onclick = () => {
     const h = history[el.dataset.i];
     showView('main');
+    $('historyBackRow').classList.remove('hidden');
     $('videoTitle').textContent = h.title;
     $('videoMeta').textContent = [h.channel, fmtLen(h.lengthSeconds), ago(h.createdAt)].filter(Boolean).join(' · ');
     renderResult(h);
@@ -119,33 +121,68 @@ async function renderHistory() {
 }
 
 function showView(v) {
+  $('historyBackRow').classList.add('hidden');
   const el = $(v + 'View');
   ['main', 'history', 'settings'].forEach(n => $(n + 'View').classList.toggle('hidden', n !== v));
   el.classList.remove('view-in'); void el.offsetWidth; el.classList.add('view-in');
 }
 
 $('historyBtn').onclick = () => { showView('history'); renderHistory(); };
+$('historyBackBtn').onclick = () => { showView('history'); renderHistory(); };
 document.querySelectorAll('.back').forEach(b => b.onclick = () => { showView('main'); $('resultCard').classList.add('hidden'); init(); });
 $('clearBtn').onclick = async () => {
   if (!confirm('Delete all saved summaries? This cannot be undone.')) return;
   await chrome.storage.local.set({ history: [] });
   renderHistory();
 };
+let settings = null;
+const sel = $('provider');
+sel.innerHTML = Object.entries(PROVIDERS).map(([id, p]) => `<option value="${id}">${esc(p.name)}</option>`).join('');
+
+function fillProvider(id) {
+  const def = PROVIDERS[id], saved = settings.providers[id] || {};
+  $('apiKey').value = saved.apiKey || ''; $('apiKey').placeholder = def.keyHint;
+  $('apiKey').disabled = !!def.noKey;
+  $('apiKey').type = 'password'; $('toggleKey').textContent = 'show';
+  $('model').value = saved.model || ''; $('model').placeholder = 'model name, e.g. gpt-4o-mini';
+  $('baseUrlRow').classList.toggle('hidden', id !== 'custom');
+  $('baseUrl').value = id === 'custom' ? saved.baseUrl || '' : ''; $('baseUrl').placeholder = def.baseUrl || 'https://your-server/v1';
+  const host = (() => { try { return new URL(resolve(id, settings.providers).baseUrl).host; } catch { return 'your base URL'; } })();
+  $('settingsNote').textContent = `Key stored only in this browser and sent only to ${host}.`
+    + (id === 'ollama' ? ' Ollama needs OLLAMA_ORIGINS="chrome-extension://*".' : '');
+}
+
 $('settingsBtn').onclick = async () => {
-  const { apiKey = '' } = await chrome.storage.local.get('apiKey');
-  $('apiKey').value = apiKey; $('apiKey').type = 'password'; $('toggleKey').textContent = 'show';
+  settings = await loadSettings();
+  sel.value = settings.provider || 'anthropic'; fillProvider(sel.value);
   showView('settings');
 };
+sel.onchange = () => fillProvider(sel.value);
 $('toggleKey').onclick = () => {
   const hidden = $('apiKey').type === 'password';
   $('apiKey').type = hidden ? 'text' : 'password';
   $('toggleKey').textContent = hidden ? 'hide' : 'show';
 };
 $('saveKey').onclick = async () => {
-  await chrome.storage.local.set({ apiKey: $('apiKey').value.trim() });
+  const id = sel.value;
+  const baseUrl = id === 'custom' ? $('baseUrl').value.trim() : '';
+  const entry = { apiKey: $('apiKey').value.trim(), model: $('model').value.trim(), baseUrl };
+  if (!entry.model) { $('settingsNote').textContent = '⚠ Enter a model name.'; return; }
+  const effective = baseUrl || PROVIDERS[id].baseUrl;
+  if (!effective) { $('settingsNote').textContent = '⚠ Enter a base URL for this provider.'; return; }
+  let origin;
+  try { origin = new URL(effective).origin + '/*'; } catch { $('settingsNote').textContent = '⚠ Base URL is not a valid URL.'; return; }
+  // Custom hosts need runtime permission so the service worker can call them.
+  if (!(await chrome.permissions.contains({ origins: [origin] })) && !(await chrome.permissions.request({ origins: [origin] }))) {
+    $('settingsNote').textContent = `⚠ Permission to reach ${new URL(effective).host} was not granted.`; return;
+  }
+  settings.providers[id] = entry; settings.provider = id;
+  await chrome.storage.local.set({ provider: id, providers: settings.providers });
+  await chrome.storage.local.remove('apiKey');
+  fillProvider(id);
   $('saveText').textContent = 'SAVED ✓';
   setTimeout(() => ($('saveText').textContent = 'SAVE'), 1400);
 };
-$('apiKey').addEventListener('keydown', e => { if (e.key === 'Enter') $('saveKey').click(); });
+['apiKey', 'model', 'baseUrl'].forEach(f => $(f).addEventListener('keydown', e => { if (e.key === 'Enter') $('saveKey').click(); }));
 
 init();
