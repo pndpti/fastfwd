@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <path id="ff" d="M24 36 L64 64 L24 92 Z M64 36 L104 64 L64 92 Z"/>
+    <linearGradient id="bg" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#1F4FE0"/>
+      <stop offset="0.55" stop-color="#4C7BEA"/>
+      <stop offset="1" stop-color="#A9C1F5"/>
+    </linearGradient>
+    <radialGradient id="cloud" cx="72%" cy="28%" r="45%">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="1" fill="#FFFFFF" opacity="0.04"/>
+    </pattern>
+    <clipPath id="sliceA"><rect x="0" y="46" width="128" height="8"/></clipPath>
+    <clipPath id="sliceB"><rect x="0" y="73" width="128" height="6"/></clipPath>
+    <clipPath id="main">
+      <rect x="0" y="0" width="128" height="46"/>
+      <rect x="0" y="54" width="128" height="19"/>
+      <rect x="0" y="79" width="128" height="49"/>
+    </clipPath>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="3.5" result="b1"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="1.2" result="b2"/>
+      <feMerge><feMergeNode in="b1"/><feMergeNode in="b2"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#bg)"/>
+  <rect width="128" height="128" rx="28" fill="url(#cloud)"/>
+  <rect width="128" height="128" rx="28" fill="url(#scan)"/>
+  <circle cx="64" cy="64" r="52" fill="url(#halo)"/>
+  <g fill="#FFFFFF" filter="url(#glow)">
+    <use href="#ff" opacity="0.3" transform="translate(-3 0)"/>
+    <use href="#ff" opacity="0.3" transform="translate(3 0)"/>
+    <use href="#ff" clip-path="url(#main)"/>
+    <g clip-path="url(#sliceA)"><use href="#ff" transform="translate(7 0)"/></g>
+    <g clip-path="url(#sliceB)"><use href="#ff" transform="translate(-6 0)"/></g>
+    <rect x="90" y="49" width="14" height="2.5"/>
+    <rect x="16" y="75" width="11" height="2"/>
+  </g>
+</svg>

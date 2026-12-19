@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Fastfwd: YouTube Summarizer",
+  "version": "0.2.0",
+  "description": "Summarize the YouTube video in your current tab. History stays on your machine.",
+  "action": { "default_popup": "popup/popup.html", "default_title": "Summarize this video" },
+  "background": { "service_worker": "background/service-worker.js", "type": "module" },
+  "permissions": ["storage", "activeTab", "scripting", "tabs"],
+  "host_permissions": ["https://www.youtube.com/*", "https://api.anthropic.com/*"],
+  "icons": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
+}

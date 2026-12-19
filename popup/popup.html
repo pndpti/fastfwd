@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><link rel="stylesheet" href="popup.css"></head>
+<body>
+  <div class="sky"></div>
+  <span class="deco d1"></span><span class="deco d2"></span><span class="deco d3"></span>
+
+  <header>
+    <div class="brand"><img class="brand-logo" src="logo.svg" alt="" width="20" height="20"><span>fastfwd</span></div>
+    <div class="nav">
+      <button id="historyBtn" class="tab" title="History">▽ history</button>
+      <button id="settingsBtn" class="tab icon" title="Settings">⚙</button>
+    </div>
+  </header>
+
+  <main id="mainView">
+    <section class="glass" id="videoCard">
+      <div class="label">NOW OPEN</div>
+      <div id="videoTitle" class="title">Looking for a video…</div>
+      <div id="videoMeta" class="meta"></div>
+    </section>
+
+    <button id="summarizeBtn" class="pill" disabled>
+      <span class="play"><i></i></span><span id="btnText">SUMMARIZE</span>
+    </button>
+
+    <section class="glass hidden" id="resultCard"></section>
+  </main>
+
+  <main id="historyView" class="hidden">
+    <div class="row">
+      <button id="backBtn" class="tab back">◂ back</button>
+      <button id="clearBtn" class="tab">clear all</button>
+    </div>
+    <div id="historyList"></div>
+  </main>
+
+  <main id="settingsView" class="hidden">
+    <div class="row"><button class="tab back">◂ back</button></div>
+    <section class="glass">
+      <div class="label">ANTHROPIC API KEY</div>
+      <div class="keywrap">
+        <input id="apiKey" type="password" placeholder="sk-ant-…" autocomplete="off" spellcheck="false">
+        <button id="toggleKey" class="tab" type="button">show</button>
+      </div>
+      <button id="saveKey" class="pill small"><span id="saveText">SAVE</span></button>
+      <div class="note">Stored only in this browser's local extension storage and sent only to api.anthropic.com.</div>
+    </section>
+  </main>
+
+  <footer>HISTORY STAYS ON THIS DEVICE</footer>
+  <script src="popup.js"></script>
+</body>
+</html>
